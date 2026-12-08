@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block body %}
+  <h1>Overview</h1>
+  <form class="inline finder" onsubmit="return false;">
+    <label>
+      <span>Room number</span>
+      <input id="room-search" placeholder="201" autocomplete="off">
+    </label>
+    <button class="second" type="button" id="room-view-all">View all</button>
+  </form>
+  <p class="quiet" id="room-tally"></p>
+  <section class="band" id="room-band">
+    {% for room in rooms %}
+      <article data-code="{{ room.room_id }}">
+        <p>Room {{ room.room_id }} · building {{ room.building_no }}</p>
+        <span class="figure">{{ room.occupants }}/{{ room.capacity }}</span>
+        <p>{{ room.vacancies }} free</p>
+        <p class="residents">
+          {% if room.residents %}{{ room.residents | join(", ") }}{% else %}No one assigned{% endif %}
+        </p>
+      </article>
+    {% endfor %}
+  </section>
+
+  <h2>Move requests</h2>
+  <form class="inline finder" onsubmit="return false;">
+    <label>
+      <span>Request</span>
+      <input id="move-search" placeholder="A1" autocomplete="off">
+    </label>
+  </form>
+  <p class="quiet" id="move-tally"></p>
+  {% if moves %}
+    <ul class="list" id="move-list">
+      {% for move in moves %}
+        <li data-code="A{{ move.request_id }}">
+          <span class="who">A{{ move.request_id }} · {{ move.full_name }} · room {{ move.from_room_id }} to room {{ move.to_room_id }}</span>
+          {% if move.status == 'pending' %}
+            <span class="meta">Pending</span>
+            <form method="post" action="{{ url_for('approve_move', request_id=move.request_id) }}">
+              <button type="submit">Approve</button>
+            </form>
+            <form method="post" action="{{ url_for('reject_move', request_id=move.request_id) }}">
+              <button class="second" type="submit">Reject</button>
+            </form>
+          {% elif move.status == 'approved' %}
+            <span class="settled">Approved</span>
+            <form method="post" action="{{ url_for('approve_move', request_id=move.request_id) }}">
+              <button type="submit">Approve</button>
+            </form>
+          {% else %}
+            <span class="settled">{{ status_label.get(move.status, move.status) }}</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="quiet">No move requests.</p>
+  {% endif %}
+
+  <h2>Students</h2>
+  {% if students %}
+    <ul class="list">
+      {% for student in students %}
+        <li>
+          <span class="who">{{ student.username }}</span>
+          <a class="text-link" href="{{ url_for('student_info', account_id=student.account_id) }}">Check student information</a>
+          <form method="post" action="{{ url_for('delete_student', account_id=student.account_id) }}" onsubmit="return confirm('Are you sure you want to delete {{ student.full_name|replace("'", "\\'") }}? Their room, move requests, and repairs will be removed.');">
+            <button class="second" type="submit">Delete</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="quiet">No students.</p>
+  {% endif %}
+
+  <h2>Repairs</h2>
+  <form class="inline finder" onsubmit="return false;">
+    <label>
+      <span>Repair</span>
+      <input id="repair-search" placeholder="R501" autocomplete="off">
+    </label>
+  </form>
+  <p class="quiet" id="repair-tally"></p>
+  {% if repairs %}
+    <ul class="list" id="repair-list">
+      {% for repair in repairs %}
+        <li data-code="R{{ repair.request_id }}">
+          <span class="who">R{{ repair.request_id }} · {{ repair.full_name }} · room {{ repair.room_id }} · {{ repair.issue }}</span>
+          <span class="meta">{{ status_label.get(repair.status, repair.status) }}</span>
+          {% if repair.status == 'pending' %}
+            <form method="post" action="{{ url_for('update_repair', request_id=repair.request_id) }}">
+              <input type="hidden" name="status" value="in_progress">
+              <button type="submit">Process</button>
+            </form>
+          {% elif repair.status == 'in_progress' %}
+            <form method="post" action="{{ url_for('update_repair', request_id=repair.request_id) }}">
+              <input type="hidden" name="status" value="completed">
+              <button type="submit">Mark completed</button>
+            </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="quiet">No repairs.</p>
+  {% endif %}
+
+  <script>
+    function wireList(inputId, selector, tallyId, viewAllId) {
+      const input = document.getElementById(inputId);
+      const tally = document.getElementById(tallyId);
+      if (!input || !tally) return;
+      const apply = () => {
+        const query = input.value.trim().toLowerCase();
+        const rows = Array.from(document.querySelectorAll(selector));
+        let shown = 0;
+        rows.forEach((row) => {
+          const code = (row.dataset.code || "").toLowerCase();
+          const visible = query === "" || code.includes(query);
+          row.hidden = !visible;
+          if (visible) shown += 1;
+        });
+        tally.textContent = "Showing " + shown + " of " + rows.length;
+      };
+      input.addEventListener("input", apply);
+      if (viewAllId) {
+        document.getElementById(viewAllId).addEventListener("click", () => {
+          input.value = "";
+          apply();
+        });
+      }
+      apply();
+    }
+    wireList("room-search", "#room-band article", "room-tally", "room-view-all");
+    wireList("move-search", "#move-list li", "move-tally");
+    wireList("repair-search", "#repair-list li", "repair-tally");
+  </script>
+{% endblock %}

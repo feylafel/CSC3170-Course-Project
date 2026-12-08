@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dormitory{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='desk.css') }}">
+</head>
+<body>
+  <div class="wrap">
+    <header class="bar">
+      <a class="brand" href="{{ url_for('index') }}">Dormitory</a>
+      <nav>
+        {% if signed_in_user %}
+          <span>{{ signed_in_user.full_name }}</span>
+          <a href="{{ url_for('profile') }}">Profile</a>
+          <a href="{{ url_for('logout') }}">Sign out</a>
+        {% else %}
+          <a href="{{ url_for('login') }}">Sign in</a>
+          <a href="{{ url_for('register') }}">Register</a>
+        {% endif %}
+      </nav>
+    </header>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <p class="toast {{ category }}" role="status">
+          {% if category == 'bad' and signed_in_user and signed_in_user.role == 'student' %}
+            Request invalid: {{ message }}
+          {% else %}
+            {{ message }}
+          {% endif %}
+        </p>
+      {% endfor %}
+    {% endwith %}
+    {% block body %}{% endblock %}
+  </div>
+</body>
+</html>

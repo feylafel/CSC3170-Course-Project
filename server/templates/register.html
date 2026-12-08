@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block body %}
+  <h1>Create a student account</h1>
+  <p class="quiet">Staff accounts are issued by the office. This form is for students.</p>
+  <form class="stack auth" method="post">
+    <label>
+      <span>Full name</span>
+      <input name="full_name" value="{{ full_name }}" autocomplete="name" required>
+    </label>
+    <label>
+      <span>Username</span>
+      <input name="username" value="{{ username }}" autocomplete="username" required>
+    </label>
+    <label>
+      <span>Password</span>
+      <input name="password" type="password" autocomplete="new-password" required>
+    </label>
+    <button type="submit">Create account</button>
+  </form>
+  <p class="switch">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+{% endblock %}

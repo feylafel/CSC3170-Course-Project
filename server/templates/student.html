@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Your room{% endblock %}
+{% block body %}
+  <h1>Your room</h1>
+  {% if current and occupancy %}
+    <div class="room-line">
+      <div>
+        <p class="quiet">Building {{ current.building_no }}, floor {{ current.floor_no }}, door {{ current.door_no }}</p>
+        <span class="figure">{{ current.room_id }}</span>
+      </div>
+      <div>
+        <p class="quiet">Occupied</p>
+        <span class="figure">{{ occupancy.occupants }}/{{ occupancy.capacity }}</span>
+      </div>
+    </div>
+    <p>{% if roommates %}You live with {{ roommates | join(", ") }}.{% else %}You have no roommate listed.{% endif %}</p>
+  {% else %}
+    <p>You do not have a room yet.</p>
+  {% endif %}
+
+  <h2>Ask for a different room</h2>
+  <form class="inline" method="post" action="{{ url_for('student_room_change') }}">
+    <label>
+      <span>Room</span>
+      <select name="to_room_id" required>
+        {% for room in rooms %}
+          <option value="{{ room.room_id }}">Room {{ room.room_id }}, building {{ room.building_no }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit">Request this room</button>
+  </form>
+  {% if moves %}
+    <ul class="list">
+      {% for move in moves %}
+        <li>
+          <span class="who">A{{ move.request_id }} · room {{ move.from_room_id }} to room {{ move.to_room_id }}</span>
+          <span class="meta">{{ status_label.get(move.status, move.status) }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <h2>Report a problem</h2>
+  <form class="inline" method="post" action="{{ url_for('student_maintenance') }}">
+    <label>
+      <span>Room</span>
+      <select name="room_id" required>
+        {% for room in rooms %}
+          <option value="{{ room.room_id }}" {% if current and room.room_id == current.room_id %}selected{% endif %}>Room {{ room.room_id }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      <span>What is wrong</span>
+      <input name="issue" required>
+    </label>
+    <button type="submit">Send report</button>
+  </form>
+  {% if repairs %}
+    <ul class="list">
+      {% for repair in repairs %}
+        <li>
+          <span class="who">R{{ repair.request_id }} · room {{ repair.room_id }} · {{ repair.issue }}</span>
+          <span class="meta">{{ status_label.get(repair.status, repair.status) }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="quiet">You have not reported a problem.</p>
+  {% endif %}
+
+  <h2>Bills</h2>
+  {% if bills %}
+    <table>
+      <thead>
+        <tr><th>Period</th><th>Room</th><th>Water</th><th>Electricity</th><th>Total</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for bill in bills %}
+          <tr>
+            <td>{{ bill.period }}</td>
+            <td>{{ bill.room_id }}</td>
+            <td>{{ bill.water_cny }}</td>
+            <td>{{ bill.electricity_cny }}</td>
+            <td>{{ bill.total_cny }}</td>
+            <td>{{ status_label.get(bill.status, bill.status) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="quiet">Nothing is due.</p>
+  {% endif %}
+
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ account.full_name }}{% endblock %}
+{% block body %}
+  <h1>{{ account.full_name }}</h1>
+  <dl class="details">
+    <div>
+      <dt>Username</dt>
+      <dd>{{ account.username }}</dd>
+    </div>
+    <div>
+      <dt>Room</dt>
+      <dd>
+        {% if room %}
+          {{ room.room_id }}, building {{ room.building_no }}, floor {{ room.floor_no }}, door {{ room.door_no }}
+        {% else %}
+          No room assigned
+        {% endif %}
+      </dd>
+    </div>
+    <div>
+      <dt>Phone</dt>
+      <dd>{{ account.tel or "No number saved" }}</dd>
+    </div>
+  </dl>
+  <p class="switch"><a href="{{ url_for('admin_home') }}">Back to the overview</a></p>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block body %}
+  <h1>Profile</h1>
+  <p class="quiet">{{ account.full_name }}</p>
+  <dl class="details">
+    <div>
+      <dt>Username</dt>
+      <dd>{{ account.username }}</dd>
+    </div>
+    <div>
+      <dt>Role</dt>
+      <dd>{{ "Student" if account.role == "student" else "Staff" }}</dd>
+    </div>
+  </dl>
+  <h2>Phone</h2>
+  <form class="inline" method="post">
+    <label>
+      <span>Number</span>
+      <input name="tel" value="{{ account.tel or '' }}" autocomplete="tel">
+    </label>
+    <button type="submit">Save</button>
+  </form>
+{% endblock %}
